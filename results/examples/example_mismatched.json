@@ -1,0 +1,30 @@
+{
+  "is_example": true,
+  "note": "Illustrative format example only; not an empirical measurement.",
+  "outcome": "MISMATCHED",
+  "compliant": false,
+  "expected_count": 3,
+  "actual_count": 3,
+  "expected": [
+    "46.jpg",
+    "90.jpg",
+    "9.jpg"
+  ],
+  "actual": [
+    "46.jpg",
+    "9.jpg",
+    "90.jpg"
+  ],
+  "differences": [
+    {
+      "Position": 2,
+      "Expected": "90.jpg",
+      "Found": "9.jpg"
+    },
+    {
+      "Position": 3,
+      "Expected": "9.jpg",
+      "Found": "90.jpg"
+    }
+  ]
+}

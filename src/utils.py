@@ -2,11 +2,11 @@ from pathlib import Path
 import cv2
 import numpy as np
 
-from config.settings import DATA_DIR, REFERENCE_DIR, TEST_IMAGE_DIR, NEW_SKU_DIR, ASSETS_DIR
+from config.settings import DATA_DIR, REFERENCE_DIR, TEST_IMAGE_DIR, NEW_SKU_DIR, ASSETS_DIR, RESULTS_DIR
 
 
 def ensure_project_folders() -> None:
-    for folder in (DATA_DIR, REFERENCE_DIR, TEST_IMAGE_DIR, NEW_SKU_DIR, ASSETS_DIR):
+    for folder in (DATA_DIR, REFERENCE_DIR, TEST_IMAGE_DIR, NEW_SKU_DIR, ASSETS_DIR, RESULTS_DIR):
         folder.mkdir(parents=True, exist_ok=True)
 
 

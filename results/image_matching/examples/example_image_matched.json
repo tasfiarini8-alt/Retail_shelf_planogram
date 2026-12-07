@@ -1,0 +1,44 @@
+{
+  "is_example": true,
+  "note": "Real ORB output for an included demo image; illustrative only and not a new benchmark run.",
+  "ground_truth_label": "Known Coffee",
+  "run_id": "example_image_matched",
+  "outcome": "MATCHED",
+  "predicted_label": "Known Coffee",
+  "threshold": 44,
+  "best_match": "63.jpg",
+  "best_match_score": 156,
+  "reference_count": 54,
+  "query_filename": "known_coffee_correct_59.jpg",
+  "query_image": "known_coffee_correct_59.jpg",
+  "top5": [
+    {
+      "filename": "63.jpg",
+      "score": 156,
+      "rank": 1
+    },
+    {
+      "filename": "60.jpg",
+      "score": 133,
+      "rank": 2
+    },
+    {
+      "filename": "62.jpg",
+      "score": 120,
+      "rank": 3
+    },
+    {
+      "filename": "57.jpg",
+      "score": 112,
+      "rank": 4
+    },
+    {
+      "filename": "56.jpg",
+      "score": 96,
+      "rank": 5
+    }
+  ],
+  "query_sha256": "25d82903910e365301e2b4fef3d17a0bca079854321d333c4e95ab72adab9271",
+  "compliant": true,
+  "is_correct": true
+}

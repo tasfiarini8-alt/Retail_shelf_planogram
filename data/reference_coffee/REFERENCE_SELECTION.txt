@@ -1,4 +1,3 @@
-Reference images: 1.jpg through 54.jpg (extension capitalization follows the dataset).
+Reference gallery contains the 54 Coffee images assigned to the reference split in Research_Evaluation_Results/experiment/split_manifest.csv.
 Source: GroZi Grocery_products.zip, nested Grocery_products.7z, Training/Food/Coffee.
-Selection: first 54 numerically numbered Coffee training images. The original experiment notebook was not present to verify its exact image list.
-ORB recognition settings and matching methodology are unchanged.
+Images are selected by frozen split membership, not filename order. SHA-256 hashes are recorded in the manifest.

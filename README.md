@@ -26,12 +26,12 @@
 
 Upload these from `data/sample_test_images/` in the **SKU Recognition & Top-5** tab. They are held-out examples from the local cell 39 evaluation. The sample gallery includes correct predictions and errors so the demo shows both expected behavior and limitations.
 
-| Sample | Ground truth | Local research-run prediction | ORB score at threshold 44 |
+| Sample | Ground truth | App prediction | ORB score at threshold 44 |
 |---|---|---|---:|
-| `known_coffee_correct_59.jpg` | Known Coffee | Known Coffee | 153 |
+| `known_coffee_correct_59.jpg` | Known Coffee | Known Coffee | 156 |
 | `unknown_tea_correct_82.jpg` | Unknown Tea | Unknown Tea | 16 |
-| `unknown_tea_false_positive_8.jpg` | Unknown Tea | Known Coffee (false positive) | 77 |
-| `known_coffee_false_negative_82.jpg` | Known Coffee | Unknown Tea (false negative) | 15 |
+| `unknown_tea_false_positive_8.jpg` | Unknown Tea | Known Coffee (false positive) | 74 |
+| `known_coffee_false_negative_82.jpg` | Known Coffee | Unknown Tea (false negative) | 13 |
 
 <p>
   <img src="data/sample_test_images/known_coffee_correct_59.jpg" alt="Coffee test image classified as Known Coffee" width="210">
@@ -40,7 +40,26 @@ Upload these from `data/sample_test_images/` in the **SKU Recognition & Top-5** 
   <img src="data/sample_test_images/known_coffee_false_negative_82.jpg" alt="Coffee test image incorrectly classified as Unknown Tea" width="210">
 </p>
 
-The scores and predictions above use the frozen research reference set and threshold 44. The Streamlit application currently starts at threshold 35 and uses the 54 numerically selected images in its own reference folder, so its scores can differ from the research table. Change the threshold in the app sidebar to compare operating points. Scores count good matches; **they are not probabilities or confidence percentages**.
+The gallery, threshold (44), ORB features, Hamming matcher, and ratio test now match the frozen evaluation. The app converts uploaded color images to grayscale before resizing; the notebook decoded files directly as grayscale, so raw match counts can differ slightly even when predictions agree. Sample scores above are from the app pipeline. Scores count good matches; **they are not probabilities or confidence percentages**.
+
+### Saved image-matching and planogram results
+
+In **SKU Recognition & Top-5**, press **Save image-matching result** to record an accepted or rejected ORB match. The app appends a row to `results/image_matching/image_matches.csv`, writes the full Top-5 result and threshold to a JSON record, and copies the uploaded query image to `results/image_matching/queries/`. You can optionally enter the true label; the app then calculates accuracy and a confusion table from labeled saved checks. The tab shows recent history and offers CSV and JSON downloads. `MATCHED` means the score met the threshold; `MISMATCHED` means it was rejected as Unknown.
+
+The `results/image_matching/examples/` folder contains ORB outputs for one included Coffee demo image accepted as Known Coffee and one Coffee demo image rejected as Unknown, with the query images and Top-5 records. These demonstrate both outcomes; do not add them as extra benchmark observations.
+
+<table>
+  <tr>
+    <td><img src="results/image_matching/examples/known_coffee_correct_59.jpg" alt="Coffee image accepted as Known Coffee" width="260"></td>
+    <td><img src="results/image_matching/examples/known_coffee_false_negative_82.jpg" alt="Coffee image rejected as Unknown" width="260"></td>
+  </tr>
+  <tr>
+    <td><strong>MATCHED</strong>: Known Coffee, score 156 (threshold 44), best reference <code>63.jpg</code>.</td>
+    <td><strong>MISMATCHED</strong>: Known Coffee rejected as Unknown, score 13, best reference <code>26.jpg</code>.</td>
+  </tr>
+</table>
+
+Each press of **Check planogram** separately saves the expected/observed sequence comparison to `results/planogram_checks.csv` and a detailed JSON record. The illustrative files under `results/examples/` show planogram output formatting; they are not empirical measurements. See [results/README.md](results/README.md) for both result formats.
 
 ## Research evaluation
 
@@ -68,7 +87,7 @@ Confusion matrix, with rows and columns ordered `[Unknown Tea, Known Coffee]`:
 
 These are from a fresh local execution using the notebook's split procedure and ORB scoring. The saved notebook output reports 90% test accuracy at threshold 35; it was not exactly reproduced because the original Colab split membership was not saved and `os.listdir()` ordering varies. The frozen local split is provided for reproducibility. The separate `Research_Evaluation_Results.zip` deliverable contains the full tables, curves, confidence intervals, threshold analysis, and scripts.
 
-The Streamlit **Experiment Results & Limitations** tab still shows the notebook's historical 93.22% validation balanced accuracy and 90% test accuracy. Treat those as historical notebook output; the table above is the later frozen local run.
+The Streamlit **Experiment Results & Limitations** tab displays the frozen local evaluation. The notebook's saved historical output (93.22% validation balanced accuracy and 90% test accuracy at threshold 35) is retained in the research report as a separate, unreproduced historical result. A supplementary 5-fold/4-fold nested threshold analysis over the combined validation and test query pool also selected 44 in every outer fold (pooled out-of-fold accuracy 91.60%, balanced accuracy 86.90%). Because it reuses those 119 queries, it is a threshold stability check rather than independent confirmation.
 
 ### Evaluation figures
 
@@ -83,12 +102,12 @@ These figures come from the frozen local test run. The separate research package
 ### ORB configuration
 
 - ORB feature count: 1,500
-- Input: grayscale, resized to 400 × 400
+- Input: grayscale, resized to 400 Ã— 400
 - Matcher: Brute-force Hamming, KNN `k=2`, `crossCheck=False`
-- Lowe ratio test: `m.distance < 0.75 × n.distance`
+- Lowe ratio test: `m.distance < 0.75 Ã— n.distance`
 - Score: maximum number of good matches against a Coffee reference image
 - Missing descriptors: score 0
-- Application default threshold: 35 good matches
+- Application default threshold: 44 good matches
 - Local research threshold: 44, selected using validation data only
 
 The ORB feature extraction and matching method in the application is unchanged. The research result is a small two-category product-image evaluation; it does not establish general retail performance.
@@ -118,6 +137,7 @@ src/sku_storage.py             Separate new-SKU image storage
 data/reference_coffee/         Active application reference gallery
 data/sample_test_images/       Held-out demo queries, with expected labels
 data/new_skus/                 Saved uploads; not active references
+results/                       Saved image matches, planogram checks, and examples
 notebooks/                     Notebook note; source notebook is separate
 ```
 
@@ -128,8 +148,9 @@ notebooks/                     Notebook note; source notebook is separate
 - ORB matching is sensitive to viewpoint, lighting, blur, occlusion, and packaging changes.
 - Top-5 ranks reference images; no same-SKU multi-view labels were available for Top-5 retrieval accuracy or mAP.
 - Planogram checking compares manually entered sequences. There is no automatic shelf detection, product counting, bounding-box localization, or image-based planogram parsing.
-- The app's current gallery and default threshold differ from the frozen research evaluation gallery and selected threshold; README sample scores are explicitly labeled as research-run values.
+- The primary benchmark is a small frozen local split; nested cross-validation is included as a supplementary threshold stability analysis, not a replacement for broader external testing.
 
 ## Dataset note
 
 The included sample and reference images come from the GroZi grocery-products dataset. Its archive README says the dataset is for academic research, prohibits commercial use, and notes that the images are copyrighted by their respective owners. Do not treat this project bundle as a license for other uses.
+

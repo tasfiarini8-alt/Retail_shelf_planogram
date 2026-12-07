@@ -3,13 +3,13 @@ from typing import Any
 import cv2
 import numpy as np
 
-from config.settings import ORB_NFEATURES, IMAGE_SIZE, LOWE_RATIO
+from config.settings import ORB_NFEATURES, IMAGE_SIZE, LOWE_RATIO, DEFAULT_THRESHOLD
 
 
 class ORBRecognizer:
     """Image-to-reference ORB matcher following the notebook's improved pipeline."""
 
-    def __init__(self, reference_dir: Path, threshold: int = 35):
+    def __init__(self, reference_dir: Path, threshold: int = DEFAULT_THRESHOLD):
         self.reference_dir = Path(reference_dir)
         self.threshold = int(threshold)
         self.orb = cv2.ORB_create(nfeatures=ORB_NFEATURES)
@@ -25,7 +25,7 @@ class ORBRecognizer:
             gray = image
         else:
             raise ValueError("Unsupported image shape.")
-        return cv2.resize(gray, IMAGE_SIZE, interpolation=cv2.INTER_AREA)
+        return cv2.resize(gray, IMAGE_SIZE)
 
     def _descriptors(self, image: np.ndarray):
         gray = self._prepare_gray(image)

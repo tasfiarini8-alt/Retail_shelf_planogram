@@ -1,0 +1,19 @@
+{
+  "is_example": true,
+  "note": "Illustrative format example only; not an empirical measurement.",
+  "outcome": "MATCHED",
+  "compliant": true,
+  "expected_count": 3,
+  "actual_count": 3,
+  "expected": [
+    "46.jpg",
+    "90.jpg",
+    "9.jpg"
+  ],
+  "actual": [
+    "46.jpg",
+    "90.jpg",
+    "9.jpg"
+  ],
+  "differences": []
+}

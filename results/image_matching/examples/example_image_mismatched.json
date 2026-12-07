@@ -1,0 +1,44 @@
+{
+  "is_example": true,
+  "note": "Real ORB output for an included demo image; illustrative only and not a new benchmark run.",
+  "ground_truth_label": "Known Coffee",
+  "run_id": "example_image_mismatched",
+  "outcome": "MISMATCHED",
+  "predicted_label": "Unknown",
+  "threshold": 44,
+  "best_match": "26.jpg",
+  "best_match_score": 13,
+  "reference_count": 54,
+  "query_filename": "known_coffee_false_negative_82.jpg",
+  "query_image": "known_coffee_false_negative_82.jpg",
+  "top5": [
+    {
+      "filename": "26.jpg",
+      "score": 13,
+      "rank": 1
+    },
+    {
+      "filename": "51.jpg",
+      "score": 13,
+      "rank": 2
+    },
+    {
+      "filename": "52.jpg",
+      "score": 13,
+      "rank": 3
+    },
+    {
+      "filename": "75.jpg",
+      "score": 13,
+      "rank": 4
+    },
+    {
+      "filename": "33.jpg",
+      "score": 11,
+      "rank": 5
+    }
+  ],
+  "query_sha256": "7672aa67a6e931d37e1b073796576d8874407336e21b24c0b00edcba7d41bfa2",
+  "compliant": false,
+  "is_correct": false
+}
