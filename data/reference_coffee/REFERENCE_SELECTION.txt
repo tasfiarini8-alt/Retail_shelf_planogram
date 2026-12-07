@@ -1,0 +1,4 @@
+Reference images: 1.jpg through 54.jpg (extension capitalization follows the dataset).
+Source: GroZi Grocery_products.zip, nested Grocery_products.7z, Training/Food/Coffee.
+Selection: first 54 numerically numbered Coffee training images. The original experiment notebook was not present to verify its exact image list.
+ORB recognition settings and matching methodology are unchanged.
