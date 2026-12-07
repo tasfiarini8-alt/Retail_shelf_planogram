@@ -1,37 +1,101 @@
-# Retail Shelf Planogram Compliance with ORB-Based SKU Recognition
+# Retail Shelf Planogram Compliance
 
-A local Windows Streamlit application based on the improved ORB workflow from the project notebook.
+**An ORB-based open-set product-recognition prototype with a manual planogram checker.** This Python and Streamlit project compares a product image with Coffee reference images, flags unfamiliar images as Unknown, checks a manually entered shelf sequence, and stores new SKU images separately.
 
-## Features
+> This is a research prototype. It does not detect products or read a planogram from a shelf photograph.
 
-1. **SKU Recognition & Top-5** — compares an uploaded query image against individual Coffee reference images using ORB descriptors, Hamming-distance KNN matching, and Lowe's ratio test.
-2. **Planogram Compliance** — compares manually entered expected and actual filename sequences and reports position-wise mismatches.
-3. **Save New SKU** — saves an uploaded image separately in `data/new_skus/`.
-4. **Experiment Results & Limitations** — displays the notebook-reported metrics and the current system limitations.
+## At a glance
 
-## Important: add the dataset images
+| Item | Details |
+|---|---|
+| Known category | Coffee |
+| Unknown category used in evaluation | Tea |
+| Recognition method | ORB features, Hamming KNN matching, Lowe ratio test |
+| Application reference gallery | 54 Coffee images in `data/reference_coffee/` |
+| Demo queries | Four held-out Coffee and Tea images in `data/sample_test_images/` |
+| Interface | Streamlit, runs locally |
 
-The ZIP contains the project code and empty data folders, not the GroZi image dataset.
+## What the application does
 
-Copy the 54 Coffee reference images used by the notebook into:
+- **Recognize a product image:** score the query against individual Coffee reference images and show the best five matches.
+- **Reject unknown products:** classify a query below the recognition threshold as Unknown.
+- **Check a planogram sequence:** compare manually entered expected and actual filename orders and show position mismatches.
+- **Save a new SKU image:** store an upload separately; it does not automatically join the active reference gallery.
 
-```text
-data/reference_coffee/
-```
+### Sample images
 
-You can also put optional sample images into:
+Upload these from `data/sample_test_images/` in the **SKU Recognition & Top-5** tab. They are held-out examples from the local cell 39 evaluation. The sample gallery includes correct predictions and errors so the demo shows both expected behavior and limitations.
 
-```text
-data/sample_test_images/
-```
+| Sample | Ground truth | Local research-run prediction | ORB score at threshold 44 |
+|---|---|---|---:|
+| `known_coffee_correct_59.jpg` | Known Coffee | Known Coffee | 153 |
+| `unknown_tea_correct_82.jpg` | Unknown Tea | Unknown Tea | 16 |
+| `unknown_tea_false_positive_8.jpg` | Unknown Tea | Known Coffee (false positive) | 77 |
+| `known_coffee_false_negative_82.jpg` | Known Coffee | Unknown Tea (false negative) | 15 |
 
-The application will show a helpful message if the reference folder is empty.
+<p>
+  <img src="data/sample_test_images/known_coffee_correct_59.jpg" alt="Coffee test image classified as Known Coffee" width="210">
+  <img src="data/sample_test_images/unknown_tea_correct_82.jpg" alt="Tea test image classified as Unknown Tea" width="210">
+  <img src="data/sample_test_images/unknown_tea_false_positive_8.jpg" alt="Tea test image incorrectly classified as Known Coffee" width="210">
+  <img src="data/sample_test_images/known_coffee_false_negative_82.jpg" alt="Coffee test image incorrectly classified as Unknown Tea" width="210">
+</p>
 
-This bundle includes Coffee training images 1–54, selected in numeric order from `Training/Food/Coffee`. The original notebook was not included with the project, so this selection cannot be confirmed as the exact 54-image list used for its reported experiment. Do not mix validation/test images into the reference gallery when evaluating the model.
+The scores and predictions above use the frozen research reference set and threshold 44. The Streamlit application currently starts at threshold 35 and uses the 54 numerically selected images in its own reference folder, so its scores can differ from the research table. Change the threshold in the app sidebar to compare operating points. Scores count good matches; **they are not probabilities or confidence percentages**.
 
-## Windows setup
+## Research evaluation
 
-Install Python 3.10 or newer. Open PowerShell in this project folder and run:
+The latest local execution of the notebook's final evaluation cell (cell 39) used 54 reference Coffee images, 59 validation images, and 60 held-out test images. The exact split and hashes are recorded in the adjacent `Research_Evaluation_Results/` package.
+
+| Test metric | Result |
+|---|---:|
+| Accuracy | **88.33%** |
+| Macro precision | **0.8977** |
+| Macro recall | **0.8214** |
+| Macro F1 | **0.8478** |
+| Weighted F1 | **0.8772** |
+| Balanced accuracy | **0.8214** |
+| ROC-AUC | **0.8333** |
+| PR-AUC | **0.8236** |
+| Average precision | **0.8192** |
+| Validation-selected threshold | **44** (validation balanced accuracy **91.67%**) |
+
+Confusion matrix, with rows and columns ordered `[Unknown Tea, Known Coffee]`:
+
+| Actual \ Predicted | Unknown Tea | Known Coffee |
+|---|---:|---:|
+| Unknown Tea | 41 | 1 |
+| Known Coffee | 6 | 12 |
+
+These are from a fresh local execution using the notebook's split procedure and ORB scoring. The saved notebook output reports 90% test accuracy at threshold 35; it was not exactly reproduced because the original Colab split membership was not saved and `os.listdir()` ordering varies. The frozen local split is provided for reproducibility. The separate `Research_Evaluation_Results.zip` deliverable contains the full tables, curves, confidence intervals, threshold analysis, and scripts.
+
+The Streamlit **Experiment Results & Limitations** tab still shows the notebook's historical 93.22% validation balanced accuracy and 90% test accuracy. Treat those as historical notebook output; the table above is the later frozen local run.
+
+### Evaluation figures
+
+These figures come from the frozen local test run. The separate research package includes the remaining figures and source tables.
+
+![Test confusion matrix](assets/research_confusion_matrix.png)
+
+![ROC curve](assets/research_roc_curve.png)
+
+![Precision-recall curve](assets/research_precision_recall_curve.png)
+
+### ORB configuration
+
+- ORB feature count: 1,500
+- Input: grayscale, resized to 400 × 400
+- Matcher: Brute-force Hamming, KNN `k=2`, `crossCheck=False`
+- Lowe ratio test: `m.distance < 0.75 × n.distance`
+- Score: maximum number of good matches against a Coffee reference image
+- Missing descriptors: score 0
+- Application default threshold: 35 good matches
+- Local research threshold: 44, selected using validation data only
+
+The ORB feature extraction and matching method in the application is unchanged. The research result is a small two-category product-image evaluation; it does not establish general retail performance.
+
+## Run locally
+
+Use Python 3.10 or newer. From this folder in PowerShell:
 
 ```powershell
 python -m venv .venv
@@ -41,72 +105,31 @@ pip install -r requirements.txt
 streamlit run app.py
 ```
 
-If PowerShell blocks activation, run this once in that PowerShell window:
+Open the local Streamlit URL shown in the terminal (usually `http://localhost:8501`). The 54 Coffee reference images and sample queries are included in this project folder.
 
-```powershell
-Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
-```
-
-Then activate the environment again.
-
-The app should open in your browser, usually at `http://localhost:8501`.
-
-## Project structure
+## Project layout
 
 ```text
-Retail_Planogram_Project/
-├── app.py
-├── requirements.txt
-├── README.md
-├── .streamlit/
-│   └── config.toml
-├── config/
-│   ├── __init__.py
-│   └── settings.py
-├── src/
-│   ├── __init__.py
-│   ├── orb_engine.py
-│   ├── planogram_checker.py
-│   ├── sku_storage.py
-│   └── utils.py
-├── notebooks/
-│   └── README.md
-├── data/
-│   ├── reference_coffee/
-│   ├── sample_test_images/
-│   └── new_skus/
-└── assets/
+app.py                         Streamlit application
+config/settings.py             Paths and ORB/application defaults
+src/orb_engine.py              ORB ranking and open-set recognition
+src/planogram_checker.py       Manual sequence comparison
+src/sku_storage.py             Separate new-SKU image storage
+data/reference_coffee/         Active application reference gallery
+data/sample_test_images/       Held-out demo queries, with expected labels
+data/new_skus/                 Saved uploads; not active references
+notebooks/                     Notebook note; source notebook is separate
 ```
-
-## ORB configuration
-
-- ORB feature count: 1500
-- Image resize: 400 × 400
-- Lowe's ratio: 0.75
-- Default decision threshold: 35 good matches
-
-The recognition score is a count of good descriptor matches. It is **not** a calibrated probability or confidence percentage.
-
-## Notebook-reported experiment results
-
-- Reference Coffee images: 54
-- Validation images: 59
-- Test images: 60
-- Validation balanced accuracy: 93.22%
-- Test accuracy: 90.00%
-- Macro F1-score: 0.88
-- Confusion matrix: `[[40, 2], [4, 14]]` with class order `[Unknown Tea, Known Coffee]`
-
-These values are copied from the inspected notebook output and are presented as notebook-reported results. They are not independently reproduced by the Streamlit app. The app's Top-5 ranking is an application feature that computes per-reference-image scores; it is not a separate metric reported by the notebook.
 
 ## Scope and limitations
 
-- This prototype recognizes Coffee-like known images against an unknown Tea class as in the notebook experiment.
-- Planogram compliance is a manual sequence comparison, not automatic shelf-image understanding.
-- No object detection, bounding-box localization, or automatic product counting is implemented.
-- New SKU images are stored separately and do not automatically become active reference images.
-- The small experimental dataset and test split do not establish production-level performance.
+- The unknown class is Tea; this does not test broad open-set recognition across many unknown categories.
+- Test support is small (42 Tea and 18 Coffee images), so scores have substantial uncertainty.
+- ORB matching is sensitive to viewpoint, lighting, blur, occlusion, and packaging changes.
+- Top-5 ranks reference images; no same-SKU multi-view labels were available for Top-5 retrieval accuracy or mAP.
+- Planogram checking compares manually entered sequences. There is no automatic shelf detection, product counting, bounding-box localization, or image-based planogram parsing.
+- The app's current gallery and default threshold differ from the frozen research evaluation gallery and selected threshold; README sample scores are explicitly labeled as research-run values.
 
-## Original notebook
+## Dataset note
 
-Place an unchanged copy of the original Colab notebook in `notebooks/` if you want it bundled with this local project. The notebook is intentionally not recreated or modified by this application scaffold.
+The included sample and reference images come from the GroZi grocery-products dataset. Its archive README says the dataset is for academic research, prohibits commercial use, and notes that the images are copyrighted by their respective owners. Do not treat this project bundle as a license for other uses.
